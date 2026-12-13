@@ -1,0 +1,94 @@
+﻿<Window x:Class="MercadoApp.Wpf.MainWindow"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="Alan’s Market • Produtos" Width="1120" Height="740" MinWidth="900" MinHeight="560"
+ WindowStartupLocation="CenterScreen" FontFamily="Segoe UI" FontSize="14"
+ Foreground="#183535" Background="#F1F5F5">
+ <Window.Resources>
+    <Style TargetType="TextBox">
+        <Setter Property="Padding" Value="9,7"/>
+        <Setter Property="BorderBrush" Value="#C9D6D6"/>
+        <Setter Property="Margin" Value="0,5,0,14"/>
+    </Style>
+    <Style TargetType="Button">
+        <Setter Property="Padding" Value="14,9"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="Background" Value="#DFF2EB"/>
+        <Setter Property="Foreground" Value="#096650"/>
+    </Style>
+    <Style TargetType="DataGridColumnHeader">
+        <Setter Property="Background" Value="#E8F0F0"/>
+        <Setter Property="Padding" Value="8,10"/>
+        <Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
+    <Style x:Key="Celula" TargetType="TextBlock">
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="Margin" Value="8,0"/>
+        <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
+    </Style>
+ </Window.Resources>
+ <DockPanel>
+    <Border DockPanel.Dock="Top" Background="#103D3A" Padding="26,16">
+        <DockPanel>
+            <TextBlock Text="Alan’s Market" FontSize="21" FontWeight="Bold" Foreground="White"/>
+            <TextBlock Text="Catálogo de produtos" HorizontalAlignment="Right" VerticalAlignment="Center" Foreground="#AFE8D5"/>
+        </DockPanel>
+    </Border>
+    <Grid Margin="22">
+        <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="18"/><ColumnDefinition Width="326"/></Grid.ColumnDefinitions>
+        <Border Background="White" Padding="20" CornerRadius="10">
+            <DockPanel>
+                <Button DockPanel.Dock="Bottom" Content="+ Novo produto" Command="{Binding NovoCommand}" HorizontalAlignment="Left" Margin="0,14,0,0"/>
+                <TextBlock DockPanel.Dock="Top" Text="Produtos" FontSize="23" FontWeight="SemiBold" Margin="0,0,0,18"/>
+                <DockPanel DockPanel.Dock="Top">
+                    <CheckBox DockPanel.Dock="Right" Content="Incluir inativos" Margin="14,16,0,0" VerticalAlignment="Center" IsChecked="{Binding IncluirInativos}"/>
+                    <StackPanel><TextBlock Text="Buscar por nome ou código"/><TextBox Text="{Binding Busca, UpdateSourceTrigger=PropertyChanged}"/></StackPanel>
+                </DockPanel>
+                <Grid>
+                    <DataGrid ItemsSource="{Binding Produtos}" SelectedItem="{Binding Selecionado, Mode=TwoWay}"
+                      AutoGenerateColumns="False" SelectionMode="Single" IsReadOnly="True" HeadersVisibility="Column"
+                      RowHeight="42" GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#EDF1F1"
+                      BorderThickness="0" Background="White" CanUserResizeRows="False">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Código" Binding="{Binding Produto.CodigoBarras}" Width="1.2*" ElementStyle="{StaticResource Celula}"/>
+                            <DataGridTextColumn Header="Nome" Binding="{Binding Produto.Nome}" Width="2*" ElementStyle="{StaticResource Celula}"/>
+                            <DataGridTextColumn Header="Un." Binding="{Binding Produto.Unidade}" Width="49" ElementStyle="{StaticResource Celula}"/>
+                            <DataGridTextColumn Header="Venda" Binding="{Binding Preco}" Width="100" ElementStyle="{StaticResource Celula}" SortMemberPath="Produto.PrecoVendaCentavos"/>
+                            <DataGridTextColumn Header="Status" Binding="{Binding Status}" Width="75" ElementStyle="{StaticResource Celula}"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                    <TextBlock Text="Nenhum produto encontrado" Foreground="#577273" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers><DataTrigger Binding="{Binding Produtos.Count}" Value="0"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                </Grid>
+            </DockPanel>
+        </Border>
+        <Border Grid.Column="2" Background="White" Padding="20" CornerRadius="10">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <TextBlock Text="{Binding Titulo}" FontSize="21" FontWeight="SemiBold" Margin="0,0,0,20"/>
+                    <StackPanel><TextBlock Text="Código de barras"/><TextBox Text="{Binding Codigo, UpdateSourceTrigger=PropertyChanged}"/></StackPanel>
+                    <StackPanel><TextBlock Text="Nome do produto"/><TextBox Text="{Binding Nome, UpdateSourceTrigger=PropertyChanged}"/></StackPanel>
+                    <StackPanel><TextBlock Text="Categoria"/><TextBox Text="{Binding Categoria, UpdateSourceTrigger=PropertyChanged}"/></StackPanel>
+                    <TextBlock Text="Unidade"/>
+                    <ComboBox ItemsSource="{Binding Unidades}" SelectedItem="{Binding Unidade}" Padding="8" Margin="0,5,0,14"/>
+                    <UniformGrid Columns="2">
+                        <Border Margin="0,0,6,0"><StackPanel><TextBlock Text="Custo (R$)"/><TextBox Text="{Binding Custo, UpdateSourceTrigger=PropertyChanged}"/></StackPanel></Border>
+                        <Border Margin="6,0,0,0"><StackPanel><TextBlock Text="Venda (R$)"/><TextBox Text="{Binding Venda, UpdateSourceTrigger=PropertyChanged}"/></StackPanel></Border>
+                    </UniformGrid>
+                    <CheckBox Content="Produto ativo" IsChecked="{Binding Ativo}" Margin="0,4,0,20"/>
+                    <Button Content="Salvar produto" Background="#08745C" Foreground="White" Command="{Binding SalvarCommand}"/>
+                    <TextBlock Text="{Binding Mensagem}" Margin="0,12,0,0" TextWrapping="Wrap" FontWeight="SemiBold"/>
+                </StackPanel>
+            </ScrollViewer>
+        </Border>
+    </Grid>
+ </DockPanel>
+</Window>
